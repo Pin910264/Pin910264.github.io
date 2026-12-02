@@ -268,6 +268,36 @@ img,svg{max-width:100%}
   .portrait-flip,.portrait-flip-inner{animation:none!important;transition:none!important}
 }
 
+
+/* Mobile portrait-first layout: full-width image and contacts/news after page content. */
+@media (max-width:720px){
+  .site{--mobile-gutter:20px;display:flex;flex-direction:column;gap:0}
+  .sidebar,.sidebar-inner{display:contents}
+  .portrait-flip{
+    order:0;display:block;grid-column:auto;grid-row:auto;
+    width:calc(100% + 2 * var(--mobile-gutter));max-width:none;
+    height:clamp(340px,112vw,580px);
+    margin:calc(-1 * var(--mobile-gutter)) calc(-1 * var(--mobile-gutter)) 22px;
+    border-radius:0;
+  }
+  .portrait-side{border-radius:0}
+  .portrait-photo-front{object-fit:contain;transform:scale(1.08)}
+  .identity{order:1;margin:0 0 4px}
+  .cn-name{order:2;margin:0 0 10px}
+  .descriptor{order:3;margin:0 0 7px}
+  .sidebar-meta{order:4;margin:0 0 4px}
+  .phd-callout{order:5;margin:18px 0 0}
+  .phd-callout-title span[aria-hidden="true"]{display:none}
+  .right{order:10;max-width:none}
+  .sidebar-news{order:20;width:100%;margin:35px 0 0;padding-top:22px}
+  .small-links{order:21;width:100%;margin:15px 0 0;padding:18px 0 0;border-top:1px solid var(--rule)}
+  .sidebar-note{display:none}
+  .navbar{margin-top:20px}
+}
+@media (max-width:420px){
+  .site{--mobile-gutter:16px}
+  .portrait-flip{height:clamp(310px,112vw,480px)}
+}
 </style>
 </head>
 <body data-preview="false">
@@ -427,8 +457,8 @@ img,svg{max-width:100%}
 <section class="cv-section" style="border-top:0;margin-top:8px;padding-top:0"><h3 class="cv-subheading">Education</h3><div class="resume-list">
 <div class="resume-entry"><div class="resume-main"><div class="resume-institution">Cornell University</div><div class="resume-degree">Visiting Researcher, Interaction Research Lab</div><div class="resume-note">Advisor: Wendy Ju</div></div><div class="resume-place"><strong>New York, NY, USA</strong><span>Sep 2025 – Dec 2025</span></div></div>
 <div class="resume-entry"><div class="resume-main"><div class="resume-institution">National Taiwan University</div><div class="resume-degree">Master of Science in Computer Science, Human–Computer Interaction Lab</div><div class="resume-note">GPA: 4.1/4.3, Advisor: Mike Y. Chen</div></div><div class="resume-place"><strong>Taipei, Taiwan</strong><span>Feb 2023 – Feb 2026</span></div></div>
-<div class="resume-entry"><div class="resume-main"><div class="resume-institution">National Cheng Kung University</div><div class="resume-degree">Master of Architecture – M.Arch., Architecture</div><div class="resume-note">GPA: 4.0/4.3</div></div><div class="resume-place"><strong>Tainan, Taiwan</strong><span>Sep 2020 – Jun 2022</span></div></div>
-<div class="resume-entry"><div class="resume-main"><div class="resume-institution">National Cheng Kung University</div><div class="resume-degree">Bachelor of Architecture – B.Arch., Architecture</div><div class="resume-note">GPA: 3.5/4.0</div></div><div class="resume-place"><strong>Tainan, Taiwan</strong><span>Sep 2015 – Jun 2020</span></div></div>
+<div class="resume-entry"><div class="resume-main"><div class="resume-institution">National Cheng Kung University</div><div class="resume-degree">Master of Architecture</div><div class="resume-note">GPA: 4.0/4.3</div></div><div class="resume-place"><strong>Tainan, Taiwan</strong><span>Sep 2020 – Jun 2022</span></div></div>
+<div class="resume-entry"><div class="resume-main"><div class="resume-institution">National Cheng Kung University</div><div class="resume-degree">Bachelor of Architecture</div><div class="resume-note">GPA: 3.5/4.0</div></div><div class="resume-place"><strong>Tainan, Taiwan</strong><span>Sep 2015 – Jun 2020</span></div></div>
 <div class="resume-entry"><div class="resume-main"><div class="resume-institution">University of Groningen</div><div class="resume-degree">Summer Program – Society, Environment, Transportation and Space (SETS)</div></div><div class="resume-place"><strong>Groningen, Netherlands</strong><span>Jun 2019 – Jul 2019</span></div></div>
 <div class="resume-entry"><div class="resume-main"><div class="resume-institution">National University of Singapore</div><div class="resume-degree">Exchange Student, Architecture</div></div><div class="resume-place"><strong>Singapore</strong><span>Jul 2018 – Nov 2018</span></div></div>
 </div></section>
