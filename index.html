@@ -486,25 +486,69 @@ img,svg{max-width:100%}
   const sections=[...document.querySelectorAll('[data-view]')];
   const links=[...document.querySelectorAll('[data-nav]')];
   const keys=new Set(['home','about','cv']);
+  const navbar=document.querySelector('.navbar');
+  const publications=document.getElementById('publications');
+  let activeView='home';
+  let activeNav='';
+  let scrollFramePending=false;
+
+  function setActiveNav(key){
+    if(activeNav===key)return;
+    activeNav=key;
+    links.forEach(el=>{if(el.dataset.nav===key)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
+  }
+
+  function syncScrollNav(){
+    scrollFramePending=false;
+    if(activeView!=='home'||!publications||!navbar)return;
+    // Account for the sticky navigation and the publications anchor offset.
+    const threshold=Math.max(96,navbar.offsetHeight+40);
+    setActiveNav(publications.getBoundingClientRect().top<=threshold?'publications':'home');
+  }
+
+  function scheduleScrollNav(){
+    if(scrollFramePending||activeView!=='home')return;
+    scrollFramePending=true;
+    window.requestAnimationFrame(syncScrollNav);
+  }
+
   function navigate(){
     const hash=(location.hash||'#home').slice(1).toLowerCase();
     const isPublications=hash==='publications';
     const key=isPublications?'home':hash==='architecture'?'about':(keys.has(hash)?hash:'home');
-    const activeNav=isPublications?'publications':key;
+    activeView=key;
     sections.forEach(el=>el.hidden=el.dataset.view!==key);
-    links.forEach(el=>{if(el.dataset.nav===activeNav)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
+    setActiveNav(isPublications?'publications':key);
     document.title=(key==='home'?'Pin-Chun Lu | HCI Research':key==='cv'?'CV | Pin-Chun Lu':'Architecture | Pin-Chun Lu');
     if(isPublications){
       window.requestAnimationFrame(function(){
         if(location.hash.toLowerCase()==='#publications'){
-          document.getElementById('publications').scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+          publications.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+          scheduleScrollNav();
         }
       });
     }else{
       window.scrollTo({top:0,behavior:'instant'});
+      scheduleScrollNav();
     }
   }
-  window.addEventListener('hashchange',navigate);navigate();
+
+  links.forEach(link=>{
+    link.addEventListener('click',event=>{
+      // Clicking the current hash again should still return to its destination.
+      if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      if((link.dataset.nav==='home'||link.dataset.nav==='publications')&&location.hash.toLowerCase()===link.getAttribute('href')){
+        event.preventDefault();
+        navigate();
+      }
+    });
+  });
+
+  window.addEventListener('scroll',scheduleScrollNav,{passive:true});
+  window.addEventListener('resize',scheduleScrollNav,{passive:true});
+  window.addEventListener('load',scheduleScrollNav,{once:true});
+  window.addEventListener('hashchange',navigate);
+  navigate();
 })();</script>
 <script>
 // Tap to flip on touch devices; desktop still flips on hover.
