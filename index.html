@@ -338,6 +338,15 @@ html.project-preview-open,html.project-preview-open body{overflow:hidden}
 .project-preview-image.is-zoomed{cursor:zoom-out}
 @media(max-width:600px){.project-preview-toolbar{padding:8px max(8px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));gap:8px}.project-preview-caption{font-size:11.5px}.project-preview-controls{gap:4px}.project-preview-controls button{min-width:40px;height:42px}.project-preview-controls .preview-close{margin-left:2px}.project-preview-level{width:35px;font-size:11px}.project-preview-canvas{padding:8px}}
 </style>
+<style>
+/* Align the two side-by-side project cards without cropping either image. */
+@media(min-width:721px){
+  #architecture-work .small-projects{grid-template-rows:repeat(4,auto);row-gap:0}
+  #architecture-work .small-project{display:grid;grid-row:span 4;grid-template-rows:subgrid}
+  #architecture-work .small-project .keyword-row{align-content:start;align-items:start}
+  #architecture-work .small-project figure img{aspect-ratio:2048 / 1448;object-fit:contain;object-position:center top;background:#fff}
+}
+</style>
 </head>
 <body data-preview="false">
 <a class="skip-link" href="#main-content">Skip to content</a>
