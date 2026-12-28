@@ -316,6 +316,28 @@ img,svg{max-width:100%}
 @media(max-width:720px){.cv-pdf-toolbar{font-size:12px}.cv-pdf-frame{height:73vh;min-height:420px}.cv-pdf-frame-wrap{border-radius:2px}}
 #publications{scroll-margin-top:88px}
 </style>
+<style>
+/* Project image viewer: only active on the Projects tab. */
+#about img[role="button"]{cursor:zoom-in}
+#about img[role="button"]:focus-visible{outline:3px solid #7daedb;outline-offset:3px}
+html.project-preview-open,html.project-preview-open body{overflow:hidden}
+#project-preview{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#16191b;color:#fff;overflow:hidden}
+#project-preview[open]{display:flex;flex-direction:column}
+#project-preview::backdrop{background:#16191b}
+.project-preview-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));border-bottom:1px solid #ffffff24;flex-shrink:0;background:#16191b}
+.project-preview-caption{font-size:13px;color:#e1e5e7;line-height:1.35;min-width:0}
+.project-preview-controls{display:flex;gap:5px;align-items:center;flex-shrink:0}
+.project-preview-controls button{min-width:42px;height:42px;border:1px solid #ffffff35;border-radius:6px;background:#ffffff0e;color:#fff;display:grid;place-items:center;font-size:24px;line-height:1;cursor:pointer;padding:0 8px}
+.project-preview-controls button:hover:not(:disabled){background:#ffffff25}
+.project-preview-controls button:disabled{opacity:.35;cursor:default}
+.project-preview-controls .preview-close{margin-left:6px}
+.project-preview-level{font-size:12px;font-variant-numeric:tabular-nums;text-align:center;width:42px;color:#d5dade}
+.project-preview-stage{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;cursor:zoom-out}
+.project-preview-canvas{display:grid;place-items:center;min-width:100%;min-height:100%;width:max-content;height:max-content;padding:16px}
+.project-preview-image{display:block;max-width:none;max-height:none;height:auto;object-fit:contain;cursor:zoom-in;flex:none}
+.project-preview-image.is-zoomed{cursor:zoom-out}
+@media(max-width:600px){.project-preview-toolbar{padding:8px max(8px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));gap:8px}.project-preview-caption{font-size:11.5px}.project-preview-controls{gap:4px}.project-preview-controls button{min-width:40px;height:42px}.project-preview-controls .preview-close{margin-left:2px}.project-preview-level{width:35px;font-size:11px}.project-preview-canvas{padding:8px}}
+</style>
 </head>
 <body data-preview="false">
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -572,6 +594,101 @@ img,svg{max-width:100%}
     const expanded=panel.classList.toggle('news-open');
     toggle.setAttribute('aria-expanded',String(expanded));
     toggle.textContent=expanded?'Hide news ▴':'Show news ▾';
+  });
+})();
+</script>
+
+<dialog id="project-preview" aria-label="Project image preview">
+  <div class="project-preview-toolbar">
+    <span class="project-preview-caption" id="project-preview-caption"></span>
+    <div class="project-preview-controls">
+      <button type="button" id="preview-minus" aria-label="Zoom out" title="Zoom out">−</button>
+      <span id="preview-level" class="project-preview-level" aria-live="polite">100%</span>
+      <button type="button" id="preview-plus" aria-label="Zoom in" title="Zoom in">+</button>
+      <button type="button" id="preview-close" class="preview-close" aria-label="Close image preview" title="Close (Esc)" autofocus>×</button>
+    </div>
+  </div>
+  <div class="project-preview-stage">
+    <div class="project-preview-canvas">
+      <img class="project-preview-image" alt="" draggable="false">
+    </div>
+  </div>
+</dialog>
+<script>
+(function(){
+  const dialog=document.getElementById('project-preview');
+  if(!dialog||typeof dialog.showModal!=='function')return;
+  const stage=dialog.querySelector('.project-preview-stage');
+  const canvas=dialog.querySelector('.project-preview-canvas');
+  const image=dialog.querySelector('.project-preview-image');
+  const caption=document.getElementById('project-preview-caption');
+  const minus=document.getElementById('preview-minus');
+  const plus=document.getElementById('preview-plus');
+  const level=document.getElementById('preview-level');
+  const close=document.getElementById('preview-close');
+  const scales=[1,1.5,2,3,4];
+  let zoom=0,trigger=null;
+  function renderZoom(center){
+    level.textContent=Math.round(scales[zoom]*100)+'%';
+    minus.disabled=zoom===0;
+    plus.disabled=zoom===scales.length-1;
+    image.classList.toggle('is-zoomed',zoom>0);
+    if(!image.naturalWidth||!image.naturalHeight)return;
+    const style=getComputedStyle(canvas);
+    const availableWidth=Math.max(1,stage.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight));
+    const availableHeight=Math.max(1,stage.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom));
+    const fit=Math.min(availableWidth/image.naturalWidth,availableHeight/image.naturalHeight,1);
+    image.style.width=Math.max(1,Math.floor(image.naturalWidth*fit*scales[zoom]))+'px';
+    if(center){
+      stage.scrollLeft=Math.max(0,(stage.scrollWidth-stage.clientWidth)/2);
+      stage.scrollTop=Math.max(0,(stage.scrollHeight-stage.clientHeight)/2);
+    }
+  }
+  function changeZoom(next){
+    zoom=Math.min(scales.length-1,Math.max(0,next));
+    renderZoom(true);
+  }
+  function openPreview(source){
+    if(dialog.open)return;
+    trigger=source;
+    zoom=0;
+    image.alt=source.alt||'Project image';
+    const figure=source.closest('figure');
+    const label=figure&&figure.querySelector('figcaption');
+    caption.textContent=(label&&label.textContent.trim())||image.alt;
+    image.style.width='';
+    image.src=source.currentSrc||source.src;
+    document.documentElement.classList.add('project-preview-open');
+    dialog.showModal();
+    renderZoom(true);
+    close.focus({preventScroll:true});
+  }
+  document.querySelectorAll('#about img').forEach(source=>{
+    source.setAttribute('role','button');
+    source.setAttribute('tabindex','0');
+    source.setAttribute('aria-label','Enlarge image: '+(source.alt||'Project image'));
+    source.setAttribute('aria-haspopup','dialog');
+    source.addEventListener('click',()=>openPreview(source));
+    source.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){
+        e.preventDefault();
+        openPreview(source);
+      }
+    });
+  });
+  image.addEventListener('load',()=>{if(dialog.open)renderZoom(true)});
+  image.addEventListener('click',()=>changeZoom(zoom===0?2:0));
+  minus.addEventListener('click',()=>changeZoom(zoom-1));
+  plus.addEventListener('click',()=>changeZoom(zoom+1));
+  close.addEventListener('click',()=>dialog.close());
+  stage.addEventListener('click',e=>{if(e.target===stage||e.target===canvas)dialog.close()});
+  window.addEventListener('resize',()=>{if(dialog.open)renderZoom(true)});
+  window.addEventListener('hashchange',()=>{if(dialog.open)dialog.close()});
+  dialog.addEventListener('close',()=>{
+    document.documentElement.classList.remove('project-preview-open');
+    image.removeAttribute('src');
+    if(trigger&&trigger.isConnected&&!trigger.closest('[hidden]'))trigger.focus({preventScroll:true});
+    trigger=null;
   });
 })();
 </script>
